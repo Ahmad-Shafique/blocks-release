@@ -37,21 +37,22 @@ namespace XUnitTest.Api.Hubs
         private DeploymentHubService Service() => new(_hubContext.Object, _logger.Object);
 
         [Fact]
-        public async Task SendBuildLogAsync_NoUserIds_BroadcastsToAllClients()
+        public async Task SendBuildLogAsync_NoUserIds_SendsNothing()
         {
             await Service().SendBuildLogAsync(new { log = "hello" });
 
-            _clients.VerifyGet(c => c.All, Times.Once);
-            _proxy.Verify(p => p.SendCoreAsync(EventName, It.IsAny<object[]>(), It.IsAny<CancellationToken>()), Times.Once);
+            _clients.VerifyGet(c => c.All, Times.Never);
+            _proxy.Verify(p => p.SendCoreAsync(It.IsAny<string>(), It.IsAny<object[]>(), It.IsAny<CancellationToken>()), Times.Never);
             _clients.Verify(c => c.Groups(It.IsAny<IReadOnlyList<string>>()), Times.Never);
         }
 
         [Fact]
-        public async Task SendBuildLogAsync_OnlyBlankUserIds_BroadcastsToAllClients()
+        public async Task SendBuildLogAsync_OnlyBlankUserIds_SendsNothing()
         {
             await Service().SendBuildLogAsync(new { log = "hello" }, new[] { "", "   ", null });
 
-            _clients.VerifyGet(c => c.All, Times.Once);
+            _clients.VerifyGet(c => c.All, Times.Never);
+            _proxy.Verify(p => p.SendCoreAsync(It.IsAny<string>(), It.IsAny<object[]>(), It.IsAny<CancellationToken>()), Times.Never);
             _clients.Verify(c => c.Groups(It.IsAny<IReadOnlyList<string>>()), Times.Never);
         }
 

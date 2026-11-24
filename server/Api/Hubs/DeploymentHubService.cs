@@ -25,8 +25,7 @@ namespace BlocksTemplate.Api.Hubs
 
             if (targetGroups is null || targetGroups.Count == 0)
             {
-                _logger.LogInformation("[DeploymentHub] Broadcasting {Event} to all clients.", EventName);
-                await _hubContext.Clients.All.SendAsync(EventName, payload);
+                _logger.LogWarning("[DeploymentHub] No target user ids for {Event}; dropping the message (never broadcast to all clients).", EventName);
                 return;
             }
 

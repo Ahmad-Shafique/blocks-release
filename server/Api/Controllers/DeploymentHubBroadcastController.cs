@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Devops.DomainService.Deployment.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -36,10 +38,11 @@ public class DeploymentHubBroadcastController : ControllerBase
         [FromHeader(Name = SecretHeader)] string? secret,
         [FromBody] BroadcastRequest request)
     {
-        var expected = _configuration["InternalHubSecret"] ?? _configuration["RootTenantId"];
+        // Fail closed: only InternalHubSecret counts. A tenant id is not a secret, so there is no fallback.
+        var expected = _configuration["InternalHubSecret"];
         if (string.IsNullOrWhiteSpace(expected) ||
             string.IsNullOrWhiteSpace(secret) ||
-            !string.Equals(secret, expected, StringComparison.Ordinal))
+            !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(expected)))
         {
             _logger.LogWarning("[DeploymentHub] Rejected broadcast: missing or invalid {Header}.", SecretHeader);
             return Unauthorized();

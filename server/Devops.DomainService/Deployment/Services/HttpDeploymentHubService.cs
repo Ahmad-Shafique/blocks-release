@@ -39,10 +39,10 @@ namespace Devops.DomainService.Deployment.Services
                 return;
             }
 
-            var secret = _configuration["InternalHubSecret"] ?? _configuration["RootTenantId"];
+            var secret = _configuration["InternalHubSecret"];
             if (string.IsNullOrWhiteSpace(secret))
             {
-                _logger.LogWarning("[DeploymentHub] InternalHubSecret/RootTenantId is not configured; dropping notification.");
+                _logger.LogWarning("[DeploymentHub] InternalHubSecret is not configured; dropping notification.");
                 return;
             }
 
