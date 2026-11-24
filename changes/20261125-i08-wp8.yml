@@ -1,0 +1,3 @@
+type: security
+breaking: false
+summary: "Release log hub: the broadcast endpoint now requires InternalHubSecret (no fallback to the root tenant id), compares it in constant time, and a broadcast without target user ids is dropped instead of sent to all clients."

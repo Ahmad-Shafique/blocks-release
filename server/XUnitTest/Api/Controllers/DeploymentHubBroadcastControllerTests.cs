@@ -16,11 +16,11 @@ namespace XUnitTest.Api.Controllers
     {
         private readonly Mock<IDeploymentHubService> _hub = new();
 
-        private DeploymentHubBroadcastController CreateController(string expectedSecret)
+        private DeploymentHubBroadcastController CreateController(string expectedSecret, string rootTenantId = null)
         {
-            var config = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string> { ["InternalHubSecret"] = expectedSecret })
-                .Build();
+            var values = new Dictionary<string, string> { ["InternalHubSecret"] = expectedSecret };
+            if (rootTenantId != null) values["RootTenantId"] = rootTenantId;
+            var config = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
             return new DeploymentHubBroadcastController(_hub.Object, config, new Mock<ILogger<DeploymentHubBroadcastController>>().Object);
         }
 
@@ -53,6 +53,22 @@ namespace XUnitTest.Api.Controllers
         {
             var result = await CreateController("").Broadcast("anything", RequestWithPayload());
             result.Should().BeOfType<UnauthorizedResult>();
+        }
+
+        [Fact]
+        public async Task Broadcast_SecretIsRootTenantId_ReturnsUnauthorized()
+        {
+            var result = await CreateController("expected", "root-tenant").Broadcast("root-tenant", RequestWithPayload());
+            result.Should().BeOfType<UnauthorizedResult>();
+            _hub.Verify(h => h.SendBuildLogAsync(It.IsAny<object>(), It.IsAny<IReadOnlyCollection<string>>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task Broadcast_SecretUnsetButRootTenantIdSent_ReturnsUnauthorized()
+        {
+            var result = await CreateController(null, "root-tenant").Broadcast("root-tenant", RequestWithPayload());
+            result.Should().BeOfType<UnauthorizedResult>();
+            _hub.Verify(h => h.SendBuildLogAsync(It.IsAny<object>(), It.IsAny<IReadOnlyCollection<string>>()), Times.Never);
         }
 
         [Fact]

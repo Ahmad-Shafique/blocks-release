@@ -81,7 +81,7 @@ namespace XUnitTest.Devops.Deployment
             var sut = CreateService(new Dictionary<string, string>
             {
                 ["DeploymentApiBaseUrl"] = "https://api.example.com",
-                ["RootTenantId"] = "root"
+                ["InternalHubSecret"] = "root-secret"
             });
             await sut.SendBuildLogAsync(new { log = "x" }, new[] { "u1" });
             handler.Calls.Should().Be(1);
